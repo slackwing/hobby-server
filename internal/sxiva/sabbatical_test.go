@@ -69,19 +69,19 @@ func TestSabbatical(t *testing.T) {
 			Exe: f64(1),
 			Alc: f64(0),
 		},
-		{Date: day("2026-10-02"), CategoryMinutes: map[string]int64{"rv": 9, "abi": 1, "pets": 4}},       // 10 → 1; pets 4 → 1 (per 3)
-		{Date: day("2026-10-03"), CategoryMinutes: map[string]int64{"art": 300}},                         // nothing → left out
-		{Date: day("2026-10-04"), CategoryMinutes: map[string]int64{"nflx": 3, "leet": 3}},               // red: summed first, 6 → 1
-		{Date: day("2026-12-17"), CategoryMinutes: map[string]int64{"abi": 7, "pets": 7}, Alc: f64(0.5)}, // second scale: abi per 3 → 2, pets 2, health 3
+		{Date: day("2026-10-02"), CategoryMinutes: map[string]int64{"rv": 9, "abi": 1, "pets": 4}},              // 10 → 1; pets 4 → 1 (per 3)
+		{Date: day("2026-10-03"), CategoryMinutes: map[string]int64{"art": 300}},                                // nothing → left out
+		{Date: day("2026-10-04"), CategoryMinutes: map[string]int64{"nflx": 3, "leet": 3, "bkc": 4, "read": 6}}, // red: summed first, 6 → 1
+		{Date: day("2026-12-17"), CategoryMinutes: map[string]int64{"abi": 7, "pets": 7}, Alc: f64(0.5)},        // second scale: abi per 3 → 2, pets 2, health 3
 	}
 	points := map[string]int{"2026-10-01": 13, "2026-10-05": 4}
 	got := Sabbatical(days, points)
 	want := []SabbaticalDay{
 		{Date: "2026-10-01", Writing: 13, Netflix: 3, CrucialConversations: 1, StaffEngineer: 0, // points are passed through uncapped
-			Abi: 1, Health: 4, Editing: 2, CriticalReading: 6},
+			Abi: 1, Health: 4, Editing: 2, Reading: 6},
 		{Date: "2026-10-02", Abi: 1, Petcare: 1},
-		{Date: "2026-10-04", Netflix: 1},
-		{Date: "2026-10-05", Writing: 4}, // points on a day with no minutes file
+		{Date: "2026-10-04", Netflix: 1, Reading: 1}, // reading: crit + bkc + read summed first, 10 → 1
+		{Date: "2026-10-05", Writing: 4},             // points on a day with no minutes file
 		{Date: "2026-12-17", Abi: 2, Health: 3, Petcare: 2},
 	}
 	if len(got) != len(want) {
@@ -147,7 +147,7 @@ func TestSabbaticalJSONKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"date":"2026-11-07","writing":0,"netflix":0,"crucial-conversations":0,"staff-engineer":0,"abi":0,"health":0,"editing":0,"critical-reading":0,"petcare":0}`
+	want := `{"date":"2026-11-07","writing":0,"netflix":0,"crucial-conversations":0,"staff-engineer":0,"abi":0,"health":0,"editing":0,"reading":0,"petcare":0}`
 	if string(b) != want {
 		t.Errorf("JSON\n got  %s\n want %s", b, want)
 	}

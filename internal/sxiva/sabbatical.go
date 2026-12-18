@@ -41,12 +41,12 @@ type SabbaticalDay struct {
 	Abi                  int    `json:"abi"`                   // [abi] + [hxh] + [rv] minutes (per 3 from scale2From)
 	Health               int    `json:"health"`                // [exe] and [alc]
 	Editing              int    `json:"editing"`               // [rk] minutes
-	CriticalReading      int    `json:"critical-reading"`      // [crit] minutes
+	Reading              int    `json:"reading"`               // [crit] + [bkc] + [read] minutes (was critical-reading, [crit] only, until 2026-12-18)
 	Petcare              int    `json:"petcare"`               // [pets] minutes, one square per 3
 }
 
 func (d SabbaticalDay) empty() bool {
-	return d.Writing+d.Netflix+d.CrucialConversations+d.StaffEngineer+d.Abi+d.Health+d.Editing+d.CriticalReading+d.Petcare == 0
+	return d.Writing+d.Netflix+d.CrucialConversations+d.StaffEngineer+d.Abi+d.Health+d.Editing+d.Reading+d.Petcare == 0
 }
 
 // Types fed by category minutes: the codes' minutes are summed, then
@@ -59,7 +59,7 @@ var sabbaticalMinutes = []struct {
 	{[]string{"nflx", "leet"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.Netflix = n }},
 	{[]string{"crco"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.CrucialConversations = n }},
 	{[]string{"staff"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.StaffEngineer = n }},
-	{[]string{"crit"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.CriticalReading = n }},
+	{[]string{"crit", "bkc", "read"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.Reading = n }},
 	{[]string{"rk"}, always(minutesPerSquare), func(d *SabbaticalDay, n int) { d.Editing = n }},
 	{[]string{"abi", "hxh", "rv"}, from(scale2From, 3, minutesPerSquare), func(d *SabbaticalDay, n int) { d.Abi = n }},
 	{[]string{"pets"}, always(3), func(d *SabbaticalDay, n int) { d.Petcare = n }},
